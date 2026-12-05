@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр «Парус» М.Ю. Лермонтов — 5 класс</title>
+<style>
+  :root{
+    --sea:#0b3d6b;
+    --sea2:#1b6ca8;
+    --sky:#bfe3f5;
+    --sand:#f4e2b8;
+    --white:#ffffff;
+    --accent:#ff9f1c;
+    --ok:#2ecc71;
+    --bad:#e74c3c;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', Tahoma, Arial, sans-serif;
+    background:linear-gradient(180deg, var(--sky) 0%, #eaf6fd 45%, var(--sand) 100%);
+    color:#123;
+    min-height:100vh;
+  }
+  .wrap{max-width:980px; margin:0 auto; padding:18px 14px 40px;}
+
+  /* Обложка */
+  .cover{
+    background:linear-gradient(180deg,#0b3d6b,#1b6ca8);
+    color:#fff;
+    border-radius:18px;
+    padding:22px;
+    display:flex;
+    gap:18px;
+    align-items:center;
+    box-shadow:0 10px 30px rgba(11,61,107,.25);
+    position:relative;
+    overflow:hidden;
+  }
+  .cover::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:-40px; height:120px;
+    background:radial-gradient(circle at 30% 0%, rgba(255,255,255,.18), transparent 60%),
+               radial-gradient(circle at 70% 10%, rgba(255,255,255,.12), transparent 60%);
+  }
+  .portrait{
+    width:120px; height:150px; flex:0 0 auto;
+    background:#fff; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden; border:4px solid #ffd166;
+  }
+  .portrait img{width:100%; height:100%; object-fit:cover;}
+  .cover h1{margin:0 0 6px; font-size:1.5rem;}
+  .cover p{margin:0; opacity:.9; font-size:.95rem; line-height:1.35;}
+
+  /* Аудио */
+  .audio-box{
+    background:#fff; border-radius:14px; padding:10px 14px;
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+    box-shadow:0 4px 14px rgba(0,0,0,.08);
+    margin:14px 0;
+  }
+  .audio-box .label{font-weight:600; color:var(--sea);}
+  .audio-box audio{max-width:100%; flex:1; min-width:240px;}
+  .audio-note{font-size:.8rem; color:#666;}
+
+  /* Навигация */
+  .tabs{display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 10px;}
+  .tab{
+    border:2px solid var(--sea2); background:#fff; color:var(--sea2);
+    padding:9px 14px; border-radius:999px; cursor:pointer;
+    font-weight:600; font-size:.92rem; transition:.2s;
+  }
+  .tab.active{background:var(--sea2); color:#fff;}
+  .tab:hover{transform:translateY(-1px);}
+
+  /* Карточки */
+  .card{
+    background:#fff; border-radius:16px; padding:18px;
+    box-shadow:0 8px 24px rgba(0,0,0,.08);
+    display:none;
+  }
+  .card.active{display:block;}
+  .card h2{margin:0 0 6px; color:var(--sea); font-size:1.25rem;}
+  .card .hint{margin:0 0 14px; color:#555; font-size:.92rem;}
+
+  /* Упражнение 1 — вставь слова */
+  .text-line{
+    font-size:1.12rem; line-height:2.1; margin:0 0 4px;
+    color:#102a43;
+  }
+  .slot{
+    display:inline-block; min-width:120px; border-bottom:2px dashed var(--sea2);
+    padding:0 6px; margin:0 4px; text-align:center; cursor:pointer;
+    color:var(--accent); font-weight:700; transition:.15s;
+  }
+  .slot.filled{color:var(--ok); border-bottom-color:var(--ok);}
+  .slot:hover{background:#eaf6fd;}
+  .word-bank{display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 10px;}
+  .word{
+    background:#fff3d6; border:2px solid #ffd166; color:#7a4b00;
+    padding:6px 12px; border-radius:999px; cursor:pointer; font-weight:600;
+    user-select:none; transition:.15s;
+  }
+  .word:hover{transform:scale(1.05);}
+  .word.used{opacity:.35; text-decoration:line-through; pointer-events:none;}
+
+  /* Упражнение 2 — порядок строк */
+  .shuffled{display:flex; flex-direction:column; gap:8px; margin:12px 0;}
+  .line-item{
+    background:#eaf6fd; border:2px solid #9ec9e8; color:#0b3d6b;
+    padding:10px 12px; border-radius:10px; cursor:grab; font-size:.98rem;
+    display:flex; gap:10px; align-items:center;
+  }
+  .line-item .num{
+    background:var(--sea2); color:#fff; border-radius:50%;
+    width:26px; height:26px; display:flex; align-items:center; justify-content:center;
+    font-size:.85rem; flex:0 0 auto;
+  }
+  .line-item.correct{background:#d8f5e3; border-color:var(--ok);}
+  .line-item.wrong{background:#ffe0dc; border-color:var(--bad);}
+  .line-item.dragging{opacity:.5;}
+
+  /* Упражнение 3 */
+  .stanza{margin:0 0 18px; padding:12px 14px; background:#f7fbff; border-radius:12px; border-left:5px solid var(--sea2);}
+  .stanza p{margin:0 0 4px; font-size:1.08rem; line-height:1.9; color:#102a43;}
+  .input-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;}
+  .input-row input{
+    flex:1; min-width:220px; padding:9px 12px; border:2px solid #9ec9e8;
+    border-radius:10px; font-size:1rem; outline:none;
+  }
+  .input-row input:focus{border-color:var(--sea2);}
+  .input-row input.ok{border-color:var(--ok); background:#eafff2;}
+  .input-row input.bad{border-color:var(--bad); background:#fff0ee;}
+
+  /* Кнопки */
+  .btn{
+    background:var(--sea2); color:#fff; border:none; padding:10px 16px;
+    border-radius:10px; cursor:pointer; font-weight:700; font-size:.95rem;
+    transition:.15s;
+  }
+  .btn:hover{filter:brightness(1.08); transform:translateY(-1px);}
+  .btn.ghost{background:#eaf6fd; color:var(--sea); border:2px solid var(--sea2);}
+  .btn.warn{background:var(--accent);}
+  .actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; align-items:center;}
+  .msg{font-weight:700; font-size:.95rem;}
+  .msg.ok{color:var(--ok);}
+  .msg.bad{color:var(--bad);}
+
+  /* Прогресс-парусник */
+  .ship-bar{
+    display:flex; align-items:center; gap:8px; margin:0 0 14px;
+    font-size:.9rem; color:var(--sea);
+  }
+  .ship-track{
+    flex:1; height:12px; background:#dcecf7; border-radius:999px; overflow:hidden;
+  }
+  .ship-fill{height:100%; width:0%; background:linear-gradient(90deg,#1b6ca8,#ffd166); transition:width .4s;}
+  .ship-emoji{font-size:1.2rem;}
+
+  @media (max-width:640px){
+    .cover{flex-direction:column; text-align:center;}
+    .portrait{width:100px; height:125px;}
+    .text-line{font-size:1rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ОБЛОЖКА -->
+  <header class="cover">
+    <div class="portrait">
+      <!-- Портрет М.Ю. Лермонтова (можно заменить на свою картинку) -->
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Mikhail_Lermontov_%281837%29.jpg/220px-Mikhail_Lermontov_%281837%29.jpg"
+           alt="Портрет М.Ю. Лермонтова"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=\'font-size:2.2rem;color:#0b3d6b\'>🖼️</div>';">
+    </div>
+    <div>
+      <h1>⚓ Тренажёр «Парус»</h1>
+      <p><b>М. Ю. Лермонтов</b>, 5 класс. Слушай стихотворение, выполняй задания и веди свой парусник по волнам поэзии!</p>
+    </div>
+  </header>
+
+  <!-- АУДИО -->
+  <div class="audio-box">
+    <span class="label">🎧 Аудиозапись:</span>
+    <!-- Если ссылка nukadeti.ru недоступна — замените src на любой доступный mp3-файл -->
+    <audio controls preload="none"
+      src="https://nukadeti.ru/audiostihi/lermontov-parus">
+      Ваш браузер не поддерживает аудио.
+    </audio>
+    <span class="audio-note">Если звук не играет, скачайте файл со страницы <a href="https://nukadeti.ru/audiostihi/lermontov-parus?ysclid=mxao6pt43h17958318" target="_blank" rel="noopener">nukadeti.ru</a> и укажите путь к нему в коде.</span>
+  </div>
+
+  <!-- НАВИГАЦИЯ -->
+  <nav class="tabs">
+    <button class="tab active" data-tab="ex1">1️⃣ Заполни паруса</button>
+    <button class="tab" data-tab="ex2">2️⃣ Собери корабль</button>
+    <button class="tab" data-tab="ex3">3️⃣ Штурманская записка</button>
+  </nav>
+
+  <!-- ПРОГРЕСС -->
+  <div class="ship-bar">
+    <span class="ship-emoji">⛵</span>
+    <div class="ship-track"><div class="ship-fill" id="shipFill"></div></div>
+    <span id="shipText">0%</span>
+  </div>
+
+  <!-- УПРАЖНЕНИЕ 1 -->
+  <section class="card active" id="ex1">
+    <h2>Заполни паруса</h2>
+    <p class="hint">Нажми на пропуск, затем на слово из «сундука». Если слово верное — парус надуется.</p>
+
+    <div id="ex1Text"></div>
+
+    <div class="word-bank" id="wordBank"></div>
+
+    <div class="actions">
+      <button class="btn ghost" id="ex1Reset">↺ Сбросить</button>
+      <button class="btn" id="ex1Check">Проверить</button>
+      <span class="msg" id="ex1Msg"></span>
+    </div>
+  </section>
+
+  <!-- УПРАЖНЕНИЕ 2 -->
+  <section class="card" id="ex2">
+    <h2>Собери корабль</h2>
+    <p class="hint">Перетащи строки так, чтобы стихотворение шло в правильном порядке. Все 12 строк — на месте.</p>
+
+    <div class="shuffled" id="shuffledLines"></div>
+
+    <div class="actions">
+      <button class="btn ghost" id="ex2Reset">↺ Перемешать заново</button>
+      <button class="btn" id="ex2Check">Проверить</button>
+      <span class="msg" id="ex2Msg"></span>
+    </div>
+  </section>
+
+  <!-- УПРАЖНЕНИЕ 3 -->
+  <section class="card" id="ex3">
+    <h2>Штурманская записка</h2>
+    <p class="hint">Впиши пропущенную строку в каждом четверостишии и нажми «Проверить».</p>
+
+    <div id="ex3Stanzas"></div>
+
+    <div class="actions">
+      <button class="btn ghost" id="ex3Reset">↺ Сбросить</button>
+      <button class="btn" id="ex3Check">Проверить</button>
+      <span class="msg" id="ex3Msg"></span>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ===================== ДАННЫЕ СТИХОТВОРЕНИЯ ===================== */
+const poemLines = [
+  "Белеет парус одинокой",
+  "В тумане моря голубом!..",
+  "Что ищет он в стране далекой?",
+  "Что кинул он в краю родном?..",
+  "Играют волны — ветер свищет,",
+  "И мачта гнется и скрыпит...",
+  "Увы! он счастия не ищет,",
+  "И не от счастия бежит!",
+  "Под ним струя светлей лазури,",
+  "Над ним луч солнца золотой...",
+  "А он, мятежный, просит бури,",
+  "Как будто в бурях есть покой!"
+];
+
+/* ===================== УПРАЖНЕНИЕ 1 ===================== */
+/* Пропуски: слово из стихотворения -> правильный ответ */
+const ex1Data = [
+  { before:"Белеет парус ", answer:"одинокой", after:"" },
+  { before:"В тумане моря ", answer:"голубом", after:"!.." },
+  { before:"Что ищет он в стране ", answer:"далекой", after:"?" },
+  { before:"Что кинул он в краю ", answer:"родном", after:"?.." },
+  { before:"Играют волны — ветер ", answer:"свищет", after:"," },
+  { before:"И мачта гнется и ", answer:"скрыпит", after:"..." },
+  { before:"Увы! он счастия ", answer:"не ищет", after:"," },
+  { before:"И не от счастия ", answer:"бежит", after:"!" },
+  { before:"Под ним струя светлей ", answer:"лазури", after:"," },
+  { before:"Над ним луч солнца ", answer:"золотой", after:"..." },
+  { before:"А он, ", answer:"мятежный", after:", просит бури," },
+  { before:"Как будто в бурях есть ", answer:"покой", after:"!" }
+];
+
+const wordBankWords = [
+  "одинокой","голубом","далекой","родном","свищет","скрыпит",
+  "не ищет","бежит","лазури","золотой","мятежный","покой"
+];
+
+let selectedSlot = null;
+
+function buildEx1(){
+  const textBox = document.getElementById('ex1Text');
+  textBox.innerHTML = '';
+  ex1Data.forEach((item, i) => {
+    const line = document.createElement('p');
+    line.className = 'text-line';
+    line.innerHTML = item.before +
+      `<span class="slot" data-i="${i}" data-answer="${item.answer}">…</span>` +
+      item.after;
+    textBox.appendChild(line);
+  });
+  textBox.querySelectorAll('.slot').forEach(slot => {
+    slot.addEventListener('click', () => {
+      if (slot.classList.contains('filled')) return;
+      document.querySelectorAll('.slot').forEach(s => s.classList.remove('active-slot'));
+      selectedSlot = slot;
+      slot.style.background = '#dcecf7';
+    });
+  });
+
+  const bank = document.getElementById('wordBank');
+  bank.innerHTML = '';
+  shuffle([...wordBankWords]).forEach(w => {
+    const el = document.createElement('span');
+    el.className = 'word';
+    el.textContent = w;
+    el.addEventListener('click', () => {
+      if (!selectedSlot) {
+        document.getElementById('ex1Msg').textContent = 'Сначала нажми на пропуск!';
+        document.getElementById('ex1Msg').className = 'msg bad';
+        return;
+      }
+      selectedSlot.textContent = w;
+      selectedSlot.classList.add('filled');
+      selectedSlot.style.background = '';
+      selectedSlot.dataset.user = w;
+      selectedSlot = null;
+      el.classList.add('used');
+      document.getElementById('ex1Msg').textContent = '';
+    });
+    bank.appendChild(el);
+  });
+}
+
+function checkEx1(){
+  let correct = 0, total = ex1Data.length;
+  document.querySelectorAll('#ex1Text .slot').forEach(slot => {
+    const ans = slot.dataset.answer;
+    const user = slot.dataset.user || '';
+    if (user.trim().toLowerCase() === ans.toLowerCase()) {
+      slot.style.color = 'var(--ok)';
+      slot.style.borderBottomColor = 'var(--ok)';
+      correct++;
+    } else {
+      slot.style.color = 'var(--bad)';
+      slot.style.borderBottomColor = 'var(--bad)';
+    }
+  });
+  const msg = document.getElementById('ex1Msg');
+  msg.textContent = `Верно: ${correct} из ${total}`;
+  msg.className = 'msg ' + (correct === total ? 'ok' : 'bad');
+  updateProgress();
+}
+
+function resetEx1(){
+  selectedSlot = null;
+  document.getElementById('ex1Msg').textContent = '';
+  buildEx1();
+}
+
+/* ===================== УПРАЖНЕНИЕ 2 ===================== */
+function buildEx2(){
+  const box = document.getElementById('shuffledLines');
+  box.innerHTML = '';
+  const items = shuffle(poemLines.map((line, idx) => ({line, idx})));
+  items.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'line-item';
+    el.draggable = true;
+    el.dataset.idx = item.idx;
+    el.innerHTML = `<span class="num">?</span><span>${item.line}</span>`;
+    box.appendChild(el);
+  });
+  addDragHandlers();
+  document.getElementById('ex2Msg').textContent = '';
+}
+
+function addDragHandlers(){
+  const box = document.getElementById('shuffledLines');
+  let dragged = null;
+  box.querySelectorAll('.line-item').forEach(el => {
+    el.addEventListener('dragstart', () => {
+      dragged = el;
+      el.classList.add('dragging');
+    });
+    el.addEventListener('dragend', () => {
+      el.classList.remove('dragging');
+      dragged = null;
+    });
+    el.addEventListener('dragover', e => e.preventDefault());
+    el.addEventListener('drop', e => {
+      e.preventDefault();
+      if (!dragged || dragged === el) return;
+      const all = [...box.children];
+      const from = all.indexOf(dragged);
+      const to = all.indexOf(el);
+      if (from < to) el.after(dragged);
+      else el.before(dragged);
+      renumberEx2();
+    });
+  });
+}
+
+function renumberEx2(){
+  document.querySelectorAll('#shuffledLines .line-item .num').forEach((n, i) => {
+    n.textContent = i + 1;
+  });
+}
+
+function checkEx2(){
+  const items = [...document.querySelectorAll('#shuffledLines .line-item')];
+  let correct = 0;
+  items.forEach((el, i) => {
+    const isOk = Number(el.dataset.idx) === i;
+    el.classList.toggle('correct', isOk);
+    el.classList.toggle('wrong', !isOk);
+    if (isOk) correct++;
+  });
+  const msg = document.getElementById('ex2Msg');
+  msg.textContent = `На месте: ${correct} из ${poemLines.length}`;
+  msg.className = 'msg ' + (correct === poemLines.length ? 'ok' : 'bad');
+  updateProgress();
+}
+
+function resetEx2(){ buildEx2(); }
+
+/* ===================== УПРАЖНЕНИЕ 3 ===================== */
+const ex3Stanzas = [
+  {
+    lines: [
+      "Белеет парус одинокой",
+      "В тумане моря голубом!..",
+      "Что ищет он в стране далекой?"
+    ],
+    answer: "Что кинул он в краю родном?.."
+  },
+  {
+    lines: [
+      "Играют волны — ветер свищет,",
+      "И мачта гнется и скрыпит...",
+      "Увы! он счастия не ищет,"
+    ],
+    answer: "И не от счастия бежит!"
+  },
+  {
+    lines: [
+      "Под ним струя светлей лазури,",
+      "Над ним луч солнца золотой...",
+      "А он, мятежный, просит бури,"
+    ],
+    answer: "Как будто в бурях есть покой!"
+  }
+];
+
+function buildEx3(){
+  const box = document.getElementById('ex3Stanzas');
+  box.innerHTML = '';
+  ex3Stanzas.forEach((st, i) => {
+    const div = document.createElement('div');
+    div.className = 'stanza';
+    const p = document.createElement('p');
+    p.innerHTML = st.lines.join('<br>');
+    div.appendChild(p);
+    const row = document.createElement('div');
+    row.className = 'input-row';
+    row.innerHTML = `<input type="text" data-i="${i}" placeholder="Впиши пропущенную строку...">`;
+    div.appendChild(row);
+    box.appendChild(div);
+  });
+  document.getElementById('ex3Msg').textContent = '';
+}
+
+function normalize(s){
+  return s
+    .toLowerCase()
+    .replace(/[–—]/g, '-')
+    .replace(/\s+/g, ' ')
+    .replace(/[.,!?;:…"]/g, '')
+    .trim();
+}
+
+function checkEx3(){
+  let correct = 0;
+  document.querySelectorAll('#ex3Stanzas input').forEach(inp => {
+    const i = Number(inp.dataset.i);
+    const ok = normalize(inp.value) === normalize(ex3Stanzas[i].answer);
+    inp.classList.toggle('ok', ok);
+    inp.classList.toggle('bad', !ok);
+    if (ok) correct++;
+  });
+  const msg = document.getElementById('ex3Msg');
+  msg.textContent = `Верно: ${correct} из ${ex3Stanzas.length}`;
+  msg.className = 'msg ' + (correct === ex3Stanzas.length ? 'ok' : 'bad');
+  updateProgress();
+}
+
+function resetEx3(){ buildEx3(); }
+
+/* ===================== ОБЩЕЕ ===================== */
+function shuffle(arr){
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function updateProgress(){
+  // грубая оценка прогресса по трём упражнениям
+  let done = 0;
+  // ex1
+  const slots = [...document.querySelectorAll('#ex1Text .slot')];
+  const okSlots = slots.filter(s => s.dataset.user &&
+      s.dataset.user.trim().toLowerCase() === s.dataset.answer.toLowerCase()).length;
+  if (okSlots === ex1Data.length) done++;
+  // ex2
+  const items = [...document.querySelectorAll('#shuffledLines .line-item')];
+  const okLines = items.filter((el, i) => Number(el.dataset.idx) === i).length;
+  if (okLines === poemLines.length) done++;
+  // ex3
+  const inputs = [...document.querySelectorAll('#ex3Stanzas input')];
+  const okInputs = inputs.filter(inp =>
+      normalize(inp.value) === normalize(ex3Stanzas[Number(inp.dataset.i)].answer)).length;
+  if (okInputs === ex3Stanzas.length) done++;
+
+  const pct = Math.round(done / 3 * 100);
+  document.getElementById('shipFill').style.width = pct + '%';
+  document.getElementById('shipText').textContent = pct + '%';
+}
+
+/* Переключение вкладок */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.tab).classList.add('active');
+  });
+});
+
+/* Кнопки */
+document.getElementById('ex1Check').addEventListener('click', checkEx1);
+document.getElementById('ex1Reset').addEventListener('click', resetEx1);
+document.getElementById('ex2Check').addEventListener('click', checkEx2);
+document.getElementById('ex2Reset').addEventListener('click', resetEx2);
+document.getElementById('ex3Check').addEventListener('click', checkEx3);
+document.getElementById('ex3Reset').addEventListener('click', resetEx3);
+
+/* Инициализация */
+buildEx1();
+buildEx2();
+buildEx3();
+renumberEx2();
+updateProgress();
+</script>
+</body>
+</html>
